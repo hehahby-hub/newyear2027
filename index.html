@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#061126" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>星海之镜 · 跃入 2027</title>
+    <meta name="description" content="人慢半拍，好多细微的好光景才会亮给你看。元旦快乐，2027 见。—— HBY" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="星海之镜 · 跃入 2027" />
+    <meta property="og:description" content="把这片安静的蓝夜和落满水面的星光留给你一会儿。元旦快乐，2027 见。" />
+    <meta property="og:image" content="./og-cover.png" />
+    <link rel="preload" as="fetch" crossorigin href="./data/whale-mesh.bin" />
+    <link rel="preload" as="fetch" crossorigin href="./data/whale-points.bin" />
+    <link rel="preload" as="fetch" crossorigin href="./audio/bgm-act1-3.m4a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+SC:wght@300;400&display=swap"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        background: linear-gradient(180deg, #061126 0%, #0f2750 58%, #214a7c 72%, #071630 74%, #061126 100%);
+        color: #f5efe6;
+        -webkit-font-smoothing: antialiased;
+        overscroll-behavior: none;
+      }
+      /* Zero-ms horizon awakening line while JS/WebGL boots */
+      #boot-horizon {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        pointer-events: none;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 30dvh;
+        background: linear-gradient(180deg, #061126 0%, #0d234a 52%, #1d4474 68%, #0a1b38 71%, #050f22 100%);
+        transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #boot-horizon.is-ready {
+        opacity: 0;
+      }
+      #boot-line {
+        width: 68vw;
+        max-width: 520px;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(238, 219, 196, 0.16) 22%,
+          rgba(255, 249, 236, 0.85) 50%,
+          rgba(238, 219, 196, 0.16) 78%,
+          transparent 100%
+        );
+        box-shadow: 0 0 24px rgba(238, 219, 196, 0.45);
+        filter: blur(1.4px);
+        transform-origin: center;
+        animation: horizon-breathe 2.6s ease-in-out infinite;
+      }
+      @keyframes horizon-breathe {
+        0%,
+        100% {
+          opacity: 0.48;
+          transform: scaleX(0.76);
+        }
+        50% {
+          opacity: 1;
+          transform: scaleX(1.04);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot-horizon" aria-hidden="true">
+      <div id="boot-line"></div>
+    </div>
+
+    <div id="app">
+      <canvas id="scene-canvas" aria-label="星海之镜 2027 交互画卷"></canvas>
+
+      <!-- Opening interaction prompt (thumb zone on mobile, lower sky on desktop) -->
+      <div id="opening-overlay" role="button" tabindex="0" aria-label="按住或轻点水面，让时间慢下来">
+        <div class="opening-ring" aria-hidden="true">
+          <svg viewBox="0 0 88 88" class="ring-svg">
+            <circle cx="44" cy="44" r="36" class="ring-track" />
+            <circle cx="44" cy="44" r="36" class="ring-progress" id="hold-progress-circle" />
+            <circle cx="44" cy="44" r="2.2" class="ring-core" />
+          </svg>
+        </div>
+        <p class="opening-hint" id="opening-hint-text">按住水面，让时间慢下来</p>
+      </div>
+
+      <!-- Subtle floating whisper notes spawned by shooting stars in Act 4 -->
+      <div id="whisper-layer" aria-hidden="true"></div>
+
+      <!-- Act 4 pure sky hero mark (leaves 85%+ sky unobstructed) -->
+      <section id="hero-mark" aria-live="polite">
+        <h1 class="hero-year">2027</h1>
+        <p class="hero-quote" id="hero-quote"></p>
+        <button type="button" id="open-letter-btn" class="open-letter-trigger">
+          <span class="trigger-dot" aria-hidden="true"></span>
+          <span>轻触展信</span>
+        </button>
+      </section>
+
+      <!-- Frameless celestial letter reading state -->
+      <section id="letter-overlay" aria-hidden="true" aria-label="2027 元旦信笺">
+        <div class="letter-scrim" id="letter-scrim"></div>
+        <article class="letter-sheet" id="letter-sheet">
+          <header class="letter-header">
+            <h2 class="letter-year">2027</h2>
+          </header>
+          <div class="letter-body" id="letter-body"></div>
+          <footer class="letter-footer">
+            <div class="letter-sig" id="letter-sig">HBY</div>
+            <time class="letter-time" id="letter-time"></time>
+          </footer>
+          <button type="button" id="close-letter-btn" class="letter-close" aria-label="收起信笺，回到星海">
+            回到星海
+          </button>
+        </article>
+      </section>
+
+      <!-- Ultra-recessed corner controls (Act 4 only) -->
+      <nav id="corner-controls" aria-label="画面控制">
+        <button type="button" class="icon-btn" id="btn-gyro" aria-label="星窗体感开关" title="星窗体感" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" />
+            <path d="M12 3a14 14 0 0 1 0 18" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-sound" aria-label="音乐开关" title="音乐">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M18.8 5.8a9 9 0 0 1 0 12.4" />
+          </svg>
+          <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+            <path d="m16 9 5 6" />
+            <path d="m21 9-5 6" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-replay" aria-label="重播跃海" title="再看一次跃海 (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12a8 8 0 1 1 2.3 5.7" />
+            <path d="M4 17v-5h5" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-wallpaper" aria-label="珍藏此帧壁纸" title="珍藏此帧">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+            <circle cx="8.5" cy="9.5" r="1.4" />
+            <path d="m21 15-5-5L5 20" />
+          </svg>
+        </button>
+      </nav>
+
+      <!-- Subtle gesture hint in Act 4 -->
+      <div id="sky-hint" aria-hidden="true">轻划夜空 · 轻点水面</div>
+
+      <!-- Wallpaper preview modal (WeChat-friendly real <img> with long-press callout enabled) -->
+      <div id="wallpaper-modal" aria-hidden="true" role="dialog" aria-label="珍藏 2027 专属壁纸">
+        <div class="wallpaper-backdrop" id="wallpaper-backdrop"></div>
+        <div class="wallpaper-frame">
+          <img id="wallpaper-preview-img" alt="2027 星海之镜 专属壁纸" />
+          <p class="wallpaper-tip" id="wallpaper-tip">长按图片保存至相册</p>
+          <div class="wallpaper-actions">
+            <a id="wallpaper-download-link" class="wallpaper-btn primary" download="Starlight-Mirror-2027-HBY.jpg">
+              保存壁纸
+            </a>
+            <button type="button" id="wallpaper-close-btn" class="wallpaper-btn">返回星海</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graceful WebGL error fallback -->
+      <div id="fallback-view" hidden>
+        <div class="fallback-inner">
+          <h2>2027</h2>
+          <p>当前浏览器暂不支持 3D 星海渲染，但祝福依然如约而至。</p>
+          <div id="fallback-letter"></div>
+          <div class="letter-sig">HBY</div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

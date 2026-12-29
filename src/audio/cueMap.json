@@ -1,0 +1,137 @@
+{
+  "source": "flow-take1.wav",
+  "key": "D major",
+  "bpm": 84,
+  "totalSourceDuration": 60.16,
+  "pianoTrimStart": 0,
+  "swellStart": 6.44,
+  "breathHold": 10.46,
+  "breachImpact": 11.5,
+  "cascadePeak": 13.05,
+  "poemReveal": 16.7,
+  "loopStart": 18.9,
+  "loopDuration": 37.892,
+  "crossfadeDuration": 2.2,
+  "chordTimeline": [
+    {
+      "time": 0,
+      "chord": "Dmaj7"
+    },
+    {
+      "time": 2.857,
+      "chord": "Bm7"
+    },
+    {
+      "time": 5.714,
+      "chord": "Gmaj7"
+    },
+    {
+      "time": 8.571,
+      "chord": "A6"
+    },
+    {
+      "time": 11.429,
+      "chord": "Dmaj7"
+    },
+    {
+      "time": 14.286,
+      "chord": "Bm7"
+    },
+    {
+      "time": 17.143,
+      "chord": "Gmaj7"
+    },
+    {
+      "time": 20,
+      "chord": "A6"
+    },
+    {
+      "time": 22.857,
+      "chord": "Dmaj7"
+    },
+    {
+      "time": 25.714,
+      "chord": "Bm7"
+    },
+    {
+      "time": 28.571,
+      "chord": "Gmaj7"
+    },
+    {
+      "time": 31.429,
+      "chord": "A6"
+    },
+    {
+      "time": 34.286,
+      "chord": "Dmaj7"
+    },
+    {
+      "time": 37.143,
+      "chord": "Bm7"
+    },
+    {
+      "time": 40,
+      "chord": "Gmaj7"
+    },
+    {
+      "time": 42.857,
+      "chord": "A6"
+    },
+    {
+      "time": 45.714,
+      "chord": "Dmaj7"
+    },
+    {
+      "time": 48.571,
+      "chord": "Bm7"
+    },
+    {
+      "time": 51.429,
+      "chord": "Gmaj7"
+    },
+    {
+      "time": 54.286,
+      "chord": "A6"
+    },
+    {
+      "time": 57.143,
+      "chord": "Dmaj7"
+    },
+    {
+      "time": 60,
+      "chord": "Bm7"
+    },
+    {
+      "time": 62.857,
+      "chord": "Gmaj7"
+    },
+    {
+      "time": 65.714,
+      "chord": "A6"
+    },
+    {
+      "time": 68.571,
+      "chord": "Dmaj7"
+    },
+    {
+      "time": 71.429,
+      "chord": "Bm7"
+    },
+    {
+      "time": 74.286,
+      "chord": "Gmaj7"
+    },
+    {
+      "time": 77.143,
+      "chord": "A6"
+    }
+  ],
+  "energySummary": {
+    "peakRms": 0.2586,
+    "avgRms": 0.1081
+  },
+  "files": {
+    "act1_3": "./audio/bgm-act1-3.m4a",
+    "act4_loop": "./audio/bgm-act4-loop.m4a"
+  }
+}
