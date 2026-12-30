@@ -231,18 +231,18 @@ if (mode === 'analyze') {
   ], { stdio: 'ignore' });
   fs.unlinkSync(segTmp);
 
-  // Build D major lush progression timeline at 84 BPM
-  const bpm = 84;
+  // Build lush E major / Lydian progression timeline matching Starlit Romance @ 80 BPM
+  const bpm = 80;
   const barSec = (60 / bpm) * 4;
-  const chords = ['Dmaj7', 'Bm7', 'Gmaj7', 'A6'];
+  const chords = ['Emaj7', 'C#m9', 'Amaj9', 'Badd11'];
   const chordTimeline = [];
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 32; i++) {
     chordTimeline.push({ time: Number((i * barSec).toFixed(3)), chord: chords[i % 4] });
   }
 
   const cueMap = {
     source: masterName,
-    key: 'D major',
+    key: 'E major',
     bpm,
     totalSourceDuration: Number(info.duration.toFixed(3)),
     pianoTrimStart: Number(pianoStart.toFixed(3)),

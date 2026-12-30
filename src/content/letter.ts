@@ -2,8 +2,8 @@ export const LETTER_CONTENT = {
   year: '2027',
   heroQuote: '人慢半拍，好多细微的好光景才会亮给你看。',
   openPrompt: '轻触展信',
-  openingHint: '按住水面，让时间慢下来',
-  openingHintDesktop: '按住或轻点水面，让时间慢下来',
+  openingHint: '按住或轻触水面，启程赴 2027',
+  openingHintDesktop: '按住或轻点水面，启程赴 2027',
   paragraphs: [
     '说起来真快，2026 就这样走完了。',
     '这一年，好像到处都在催着人往前赶，总怕慢半拍就会落下些什么。可真停下来回头看，留在心里的，反而是些没在赶路的小瞬间：冬日午后斜斜落在桌角的一片暖阳，傍晚走过天桥时撞见的半边晚霞，或者雨停后湿漉漉的街面映着的一排路灯。',

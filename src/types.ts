@@ -1,6 +1,6 @@
 export interface ChordCue {
   time: number;
-  chord: 'Dmaj7' | 'Bm7' | 'Gmaj7' | 'A6' | string;
+  chord: string;
 }
 
 export interface CueMap {
@@ -28,19 +28,12 @@ export interface CueMap {
   };
 }
 
-export type SceneAct = 'opening' | 'awakening' | 'leaping' | 'poem' | 'replaying';
+export type SceneAct = 'opening' | 'journey' | 'poem' | 'replaying';
+export type MoodPreset = 'sunset' | 'night' | 'dawn';
 
 export interface AudioBands {
-  bass: number;   // 0..1 smoothed sub-bass
-  mid: number;    // 0..1 smoothed warm mid
-  highPulse: number; // 0..1 high transient sparkle trigger
-  energy: number; // 0..1 overall energy
-}
-
-export interface RippleEvent {
-  x: number;
-  z: number;
-  birthTime: number;
-  strength: number;
-  hueMix: number; // 0 = warm star white, 1 = ice cyan
+  bass: number;
+  mid: number;
+  highPulse: number;
+  energy: number;
 }

@@ -23,6 +23,7 @@ export class LetterOverlay {
   private readonly letterTime = document.getElementById('letter-time')!;
   private readonly closeLetterBtn = document.getElementById('close-letter-btn')!;
   private readonly cornerControls = document.getElementById('corner-controls')!;
+  private readonly moodSwitcher = document.getElementById('mood-switcher')!;
   private readonly skyHint = document.getElementById('sky-hint')!;
   private readonly whisperLayer = document.getElementById('whisper-layer')!;
   private readonly wallpaperModal = document.getElementById('wallpaper-modal')!;
@@ -113,12 +114,14 @@ export class LetterOverlay {
     this.heroMark.classList.remove('is-recessed');
     this.heroMark.classList.add('is-visible');
     this.cornerControls.classList.add('is-visible');
+    this.moodSwitcher.classList.add('is-visible');
     this.skyHint.classList.add('is-visible');
   }
 
   public hideHeroMark(): void {
     this.heroMark.classList.remove('is-visible', 'is-recessed');
     this.cornerControls.classList.remove('is-visible');
+    this.moodSwitcher.classList.remove('is-visible');
     this.skyHint.classList.remove('is-visible');
     this.closeLetter(true);
   }
@@ -130,6 +133,7 @@ export class LetterOverlay {
     this.heroMark.classList.add('is-recessed');
     this.letterOverlay.classList.add('is-open');
     this.letterOverlay.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('is-letter-open');
     this.onOpenLetter();
   }
 
@@ -138,6 +142,7 @@ export class LetterOverlay {
     this.isLetterOpen = false;
     this.letterOverlay.classList.remove('is-open');
     this.letterOverlay.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('is-letter-open');
     if (!silent) {
       this.heroMark.classList.remove('is-recessed');
       this.onCloseLetter();

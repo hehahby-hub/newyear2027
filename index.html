@@ -16,8 +16,7 @@
     <meta property="og:title" content="星海之镜 · 跃入 2027" />
     <meta property="og:description" content="把这片安静的蓝夜和落满水面的星光留给你一会儿。元旦快乐，2027 见。" />
     <meta property="og:image" content="./og-cover.png" />
-    <link rel="preload" as="fetch" crossorigin href="./data/whale-mesh.bin" />
-    <link rel="preload" as="fetch" crossorigin href="./data/whale-points.bin" />
+    <link rel="preload" as="fetch" crossorigin href="./data/whale-v2.bin" />
     <link rel="preload" as="fetch" crossorigin href="./audio/bgm-act1-3.m4a" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -101,7 +100,7 @@
             <circle cx="44" cy="44" r="2.2" class="ring-core" />
           </svg>
         </div>
-        <p class="opening-hint" id="opening-hint-text">按住水面，让时间慢下来</p>
+        <p class="opening-hint" id="opening-hint-text">轻触晚霞，启程赴 2027</p>
       </div>
 
       <!-- Subtle floating whisper notes spawned by shooting stars in Act 4 -->
@@ -134,6 +133,13 @@
           </button>
         </article>
       </section>
+
+      <!-- Ultra-recessed mood switcher (Act 4 only: Sunset / Starlit Night / Dawn) -->
+      <div id="mood-switcher" role="group" aria-label="切换天色">
+        <button type="button" class="mood-pill" data-mood="sunset">暮霞</button>
+        <button type="button" class="mood-pill" data-mood="night">星夜</button>
+        <button type="button" class="mood-pill is-active" data-mood="dawn">破晓</button>
+      </div>
 
       <!-- Ultra-recessed corner controls (Act 4 only) -->
       <nav id="corner-controls" aria-label="画面控制">

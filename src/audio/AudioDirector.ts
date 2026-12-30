@@ -2,12 +2,12 @@ import type { AudioBands, CueMap } from '../types';
 
 const MAX_VOICES = 6;
 
-// Frequencies in Hz for D major lush extended chord voicings (Dmaj7 / Bm7 / Gmaj7 / A6)
+// Lush E major / Lydian romantic chord voicings matching Starlit Romance!
 const CHORD_NOTES: Record<string, number[]> = {
-  Dmaj7: [293.66, 369.99, 440.0, 554.37, 587.33, 659.25, 739.99, 880.0],
-  Bm7: [246.94, 293.66, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99],
-  Gmaj7: [196.0, 293.66, 369.99, 493.88, 587.33, 739.99, 880.0, 987.77],
-  A6: [220.0, 277.18, 329.63, 369.99, 440.0, 554.37, 659.25, 739.99],
+  Emaj7: [329.63, 415.30, 493.88, 622.25, 659.25, 739.99, 830.61, 987.77],
+  'C#m9': [277.18, 329.63, 415.30, 493.88, 622.25, 659.25, 739.99, 830.61],
+  Amaj9: [220.00, 277.18, 329.63, 415.30, 493.88, 659.25, 739.99, 830.61],
+  Badd11: [246.94, 329.63, 369.99, 493.88, 622.25, 659.25, 739.99, 987.77],
 };
 
 // Tiny 44ms silent WAV data URI used strictly to switch iOS WKWebView audio session to playback
@@ -396,15 +396,15 @@ export class AudioDirector {
    * Returns current chord name synced to cueMap.chordTimeline for harmonic interaction.
    */
   public getCurrentChord(): string {
-    const t = this.getSongTime() % 11.428; // 4 bars @ 84 BPM
+    const t = this.getSongTime() % 12.0; // 4 bars @ 80 BPM
     const list = this.cueMap.chordTimeline;
     for (let i = list.length - 1; i >= 0; i--) {
-      if (t >= list[i].time % 11.428) {
+      if (t >= list[i].time % 12.0) {
         this.lastChordIdx = i;
         return list[i].chord;
       }
     }
-    return list[this.lastChordIdx % Math.max(1, list.length)]?.chord || 'Dmaj7';
+    return list[this.lastChordIdx % Math.max(1, list.length)]?.chord || 'Emaj7';
   }
 
   /**
@@ -413,7 +413,7 @@ export class AudioDirector {
   public playRippleNote(normalizedX: number, quiet = false): void {
     if (!this.ctx || !this.sfxBus || this.muted || this.activeVoices >= MAX_VOICES) return;
     const chord = this.getCurrentChord();
-    const notes = CHORD_NOTES[chord] || CHORD_NOTES.Dmaj7;
+    const notes = CHORD_NOTES[chord] || CHORD_NOTES.Emaj7;
     const idx = Math.max(0, Math.min(notes.length - 1, Math.floor(normalizedX * notes.length)));
     const freq = notes[idx];
     this.playWaterdropBell(freq, quiet ? 0.07 : 0.22);
@@ -425,7 +425,7 @@ export class AudioDirector {
   public playMeteorChime(): void {
     if (!this.ctx || !this.sfxBus || this.muted || this.activeVoices >= MAX_VOICES) return;
     const chord = this.getCurrentChord();
-    const notes = CHORD_NOTES[chord] || CHORD_NOTES.Dmaj7;
+    const notes = CHORD_NOTES[chord] || CHORD_NOTES.Emaj7;
     const freq = notes[Math.min(notes.length - 1, 4 + Math.floor(Math.random() * 4))] * 2.0;
     this.playWaterdropBell(freq, 0.14, 1.9);
   }
