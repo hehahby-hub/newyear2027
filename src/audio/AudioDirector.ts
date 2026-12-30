@@ -439,6 +439,59 @@ export class AudioDirector {
     this.playWaterdropBell(1479.98, 0.11, 2.6); // F#6
   }
 
+  /**
+   * Warm ascending E-major harp arpeggio played when releasing a 2027 Wishing Sky Lantern.
+   */
+  public playLanternArpeggio(): void {
+    if (!this.ctx || !this.sfxBus || this.muted) return;
+    const notes = [329.63, 415.30, 493.88, 622.25, 830.61]; // E4 G#4 B4 D#5 G#5
+    notes.forEach((f, idx) => {
+      window.setTimeout(() => {
+        if (!this.muted) this.playWaterdropBell(f, 0.13, 2.5);
+      }, idx * 85);
+    });
+  }
+
+  /**
+   * Ethereal singing whale harmonic resonance chord when clicking the soaring humpback.
+   */
+  public playWhaleResonance(): void {
+    if (!this.ctx || !this.sfxBus || this.muted) return;
+    const now = this.ctx.currentTime;
+    [164.81, 246.94, 329.63].forEach((freq, i) => {
+      if (!this.ctx || !this.sfxBus) return;
+      const osc = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq * 0.96, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + 0.9);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.985, now + 2.6);
+      filter.type = 'lowpass';
+      filter.frequency.value = 640;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(i === 0 ? 0.14 : 0.08, now + 0.45);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(this.sfxBus);
+      osc.start(now);
+      osc.stop(now + 2.9);
+    });
+  }
+
+  private lastFishChimeMs = 0;
+
+  /**
+   * Soft underwater water-bell chime when guiding the silver fish school (throttled 350ms).
+   */
+  public playFishChime(normalizedX: number): void {
+    const nowMs = performance.now();
+    if (nowMs - this.lastFishChimeMs < 350) return;
+    this.lastFishChimeMs = nowMs;
+    this.playRippleNote(normalizedX, true);
+  }
+
   private playWaterdropBell(freq: number, volume = 0.2, decaySec = 2.1): void {
     if (!this.ctx || !this.sfxBus) return;
     const now = this.ctx.currentTime;

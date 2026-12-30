@@ -25,7 +25,9 @@ export class LetterOverlay {
   private readonly cornerControls = document.getElementById('corner-controls')!;
   private readonly moodSwitcher = document.getElementById('mood-switcher')!;
   private readonly skyHint = document.getElementById('sky-hint')!;
+  private readonly actHint = document.getElementById('act-hint')!;
   private readonly whisperLayer = document.getElementById('whisper-layer')!;
+  private actHintTimer = 0;
   private readonly wallpaperModal = document.getElementById('wallpaper-modal')!;
   private readonly wallpaperImg = document.getElementById('wallpaper-preview-img') as HTMLImageElement;
   private readonly wallpaperLink = document.getElementById('wallpaper-download-link') as HTMLAnchorElement;
@@ -149,9 +151,23 @@ export class LetterOverlay {
     }
   }
 
-  public spawnWhisperNote(clientX: number, clientY: number): void {
-    const text = MICRO_GLOW_NOTES[this.noteIdx % MICRO_GLOW_NOTES.length];
-    this.noteIdx++;
+  public showActHint(text: string, durationMs = 3400): void {
+    window.clearTimeout(this.actHintTimer);
+    this.actHint.textContent = text;
+    this.actHint.classList.add('is-visible');
+    this.actHintTimer = window.setTimeout(() => {
+      this.actHint.classList.remove('is-visible');
+    }, durationMs);
+  }
+
+  public hideActHint(): void {
+    window.clearTimeout(this.actHintTimer);
+    this.actHint.classList.remove('is-visible');
+  }
+
+  public spawnWhisperNote(clientX: number, clientY: number, customText?: string): void {
+    const text = customText || MICRO_GLOW_NOTES[this.noteIdx % MICRO_GLOW_NOTES.length];
+    if (!customText) this.noteIdx++;
     const el = document.createElement('div');
     el.className = 'whisper-note';
     el.textContent = text;

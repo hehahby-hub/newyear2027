@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const srcPath = path.join(root, 'assets-raw', 'humpback-raw.glb');
-const outPath = path.join(root, 'public', 'data', 'whale-v2.bin');
+const outPath = path.join(root, 'public', 'data', 'whale-v3.bin');
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
 // 1. Parse GLB (JSON + BIN chunks)
@@ -38,9 +38,34 @@ function readAccessor(idx) {
 const prim = json.meshes[0].primitives[0];
 const rawPos = readAccessor(prim.attributes.POSITION);
 const rawNorm = readAccessor(prim.attributes.NORMAL);
+const rawUv = prim.attributes.TEXCOORD_0 !== undefined ? readAccessor(prim.attributes.TEXCOORD_0) : null;
 const rawIdx = readAccessor(prim.indices);
 const vertCount = rawPos.length / 3;
 const triCount = rawIdx.length / 3;
+
+// Extract native embedded PBR textures (diffuse / orm / normal) from GLB bufferViews
+const texOutDir = path.join(root, 'public', 'textures');
+fs.mkdirSync(texOutDir, { recursive: true });
+const extractedTextures = [];
+if (Array.isArray(json.images)) {
+  const nameMap = {
+    diffuse: 'whale-diffuse.jpg',
+    orm: 'whale-orm.jpg',
+    normal: 'whale-normal.jpg',
+  };
+  for (let i = 0; i < json.images.length; i++) {
+    const img = json.images[i];
+    const bv = json.bufferViews[img.bufferView];
+    if (!bv) continue;
+    const start = binStart + (bv.byteOffset || 0);
+    const bytes = glb.subarray(start, start + bv.byteLength);
+    const fileName = nameMap[img.name] || `whale-tex-${i}.jpg`;
+    const dst = path.join(texOutDir, fileName);
+    fs.writeFileSync(dst, bytes);
+    extractedTextures.push({ fileName, sizeKB: (bytes.byteLength / 1024).toFixed(1), dst });
+  }
+}
+console.log('Extracted textures:', extractedTextures.map((t) => `${t.fileName} (${t.sizeKB} KB)`).join(', '));
 
 // 2. Inspect cross-section profiles along Z to verify head (+Z vs -Z) and dorsal (+Y vs -Y)
 const zMin = Math.min(...Array.from({ length: vertCount }, (_, i) => rawPos[i * 3 + 2]));
@@ -201,14 +226,15 @@ const idxBytes = rawIdx.length * 2;
 const posBytes = vertCount * 3 * 2;
 const normBytes = vertCount * 3;
 const maskBytes = vertCount * 4;
+const uvBytes = vertCount * 2 * 2; // Uint16 quantized TEXCOORD_0
 const headerBytes = 16;
-const totalBytes = headerBytes + posBytes + normBytes + maskBytes + idxBytes;
+const totalBytes = headerBytes + posBytes + normBytes + maskBytes + uvBytes + idxBytes;
 // Ensure 4-byte alignment
 const paddedTotal = Math.ceil(totalBytes / 4) * 4;
 
 const outBuf = new ArrayBuffer(paddedTotal);
 const view = new DataView(outBuf);
-view.setUint32(0, 0x57484c32, true); // 'WHL2'
+view.setUint32(0, 0x57484c33, true); // 'WHL3'
 view.setUint32(4, vertCount, true);
 view.setUint32(8, rawIdx.length, true);
 view.setFloat32(12, QSCALE, true);
@@ -229,11 +255,22 @@ off += normBytes;
 new Uint8Array(outBuf, off, maskBytes).set(mask);
 off += maskBytes;
 
+// Uint16 quantized UV (TEXCOORD_0)
+const qUv = new Uint16Array(outBuf, off, vertCount * 2);
+if (rawUv) {
+  for (let i = 0; i < vertCount * 2; i++) {
+    qUv[i] = Math.round(clamp(rawUv[i], 0, 1) * 65535);
+  }
+} else {
+  console.warn('Warning: TEXCOORD_0 missing in GLB, writing zero UVs');
+}
+off += uvBytes;
+
 // Copy indices safely as Uint16 (vertCount=11840 < 65535)
 const dstIdx = new Uint16Array(outBuf, off, rawIdx.length);
 for (let i = 0; i < rawIdx.length; i++) dstIdx[i] = rawIdx[i];
 
 fs.writeFileSync(outPath, Buffer.from(outBuf));
 console.log(
-  `Baked whale-v2.bin: ${vertCount} verts, ${triCount} tris, finVerts=${finVerts}, flukeVerts=${flukeVerts}, rawSize=${(paddedTotal / 1024).toFixed(1)} KB`
+  `Baked whale-v3.bin: ${vertCount} verts, ${triCount} tris, hasUv=${Boolean(rawUv)}, finVerts=${finVerts}, flukeVerts=${flukeVerts}, rawSize=${(paddedTotal / 1024).toFixed(1)} KB`
 );
